@@ -48,7 +48,11 @@ const median = (values: number[]): number => {
 
 export const evaluateConcentration = (records: readonly EmotionRecordRow[]): ConcentrationResult => {
   const byUser = new Map<string, EmotionRecordRow[]>()
-  for (const r of records) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r])
+  for (const r of records) {
+    const rows = byUser.get(r.user_id)
+    if (rows) rows.push(r)
+    else byUser.set(r.user_id, [r])
+  }
 
   const shares: number[] = []
   for (const rows of byUser.values()) {
