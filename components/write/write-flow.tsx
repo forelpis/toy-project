@@ -13,6 +13,7 @@ import { getEmotionSelectionLabel, type EmotionSelection } from '@/lib/emotions/
 import { hasCrisisSignal } from '@/lib/safety/crisis'
 
 type SaveResult = { ok: true } | { ok: false; reason: string }
+export type SaveStatus = 'idle' | 'pending' | 'saved' | 'failed'
 
 type Props = {
   // Saves the emotion record. Absent for "그냥 써보기": nothing is sent at all.
@@ -41,17 +42,20 @@ export function WriteFlow({ save }: Props) {
   const [text, setText] = useState('')
   const [intensity, setIntensity] = useState<number | null>(null)
   const [crisis, setCrisis] = useState(false)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
   const finishing = useRef(false)
+  // Each finished writing gets a round number; a late save result from an earlier round is ignored.
+  const round = useRef(0)
 
   const reset = () => {
     finishing.current = false
+    round.current += 1
     setPhase({ name: 'feel' })
     setPicker(EMPTY_PICKER)
     setText('')
     setIntensity(null)
     setCrisis(false)
-    setSaveFailed(false)
+    setSaveStatus('idle')
   }
 
   // Coming back through the browser's back/forward cache would restore this page from memory,
@@ -79,9 +83,14 @@ export function WriteFlow({ save }: Props) {
     setCrisis(hasCrisisSignal(text))
     setPhase({ name: 'paper', startedAt: performance.now(), writtenAt: new Date() })
     if (save) {
+      const thisRound = round.current
+      const settle = (status: SaveStatus) => {
+        if (round.current === thisRound) setSaveStatus(status)
+      }
+      setSaveStatus('pending')
       save({ level: pick.level, id: pick.id, intensity: size })
-        .then((result) => setSaveFailed(!result.ok))
-        .catch(() => setSaveFailed(true))
+        .then((result) => settle(result.ok ? 'saved' : 'failed'))
+        .catch(() => settle('failed'))
     }
   }
 
@@ -125,7 +134,7 @@ export function WriteFlow({ save }: Props) {
             emotionLabel={emotionLabel}
             intensity={intensity ?? 1}
             guest={guest}
-            saveFailed={saveFailed}
+            saveStatus={saveStatus}
             onAgain={reset}
           />
         </div>
