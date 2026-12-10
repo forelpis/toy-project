@@ -299,7 +299,7 @@
 </svg>
 
 <main class="sh-stage">
-  <section data-screen="home" data-title="구석" data-states="로그아웃 상태,기록이 타는 중,위기 안내,사라진 뒤">
+  <section data-screen="home" data-title="구석" data-states="로그아웃 상태,기록이 타는 중,위기 안내,사라진 뒤,그냥 써본 뒤">
     <header class="g-header" data-component="new:SiteHeader">
       <span class="g-logo">구석</span>
       <nav class="g-nav" id="nav"></nav>
@@ -319,7 +319,7 @@ const RISK = ['죽고 싶', '죽고싶', '자살', '자해', '끝내고 싶', '�
 const START = 3, LIFE = 180; // seconds
 const S = {};
 function reset(over = {}) {
-  Object.assign(S, { signedIn: true, phase: 'feel', fam: null, grp: null, pick: null, intensity: null, query: '', text: '', crisis: false, elapsed: 0, burning: false, p: 0, writtenAt: null }, over);
+  Object.assign(S, { signedIn: true, guest: false, phase: 'feel', fam: null, grp: null, pick: null, intensity: null, query: '', text: '', crisis: false, elapsed: 0, burning: false, p: 0, writtenAt: null }, over);
 }
 reset();
 
@@ -355,7 +355,7 @@ function render() {
   renderNav();
   const app = document.getElementById('app');
   app.innerHTML = '';
-  if (!S.signedIn) return app.append(viewSignedOut());
+  if (!S.signedIn && !S.guest) return app.append(viewSignedOut());
   if (S.phase === 'feel') app.append(viewFeel());
   if (S.phase === 'write') app.append(viewWrite());
   if (S.phase === 'paper') app.append(viewPaper());
@@ -368,10 +368,15 @@ function viewSignedOut() {
     <p class="g-sub">지금의 감정을 고르고, 떠오르는 대로 적고, 태워 버립니다.<br>적은 글은 어디에도 저장되지 않고, 3분이면 사라집니다.</p>
     <div class="row" style="margin-top:24px">
       <button class="btn btn-lg" data-component="Button" id="start">로그인하고 시작하기</button>
+      <button class="btn btn-outline btn-lg" data-component="Button" id="try">그냥 써볼까</button>
+    </div>
+    <p class="g-sub" style="margin-top:12px;font-size:13px">‘그냥 써볼까’는 로그인 없이 한 번 써 보는 방법입니다. 고른 감정도 남지 않습니다.</p>
+    <div style="margin-top:4px">
       <button class="btn btn-link" data-component="Button">처음이라면 가입하기</button>
     </div>
   </div>`);
   f.querySelector('#start').onclick = () => go({}, 'Default');
+  f.querySelector('#try').onclick = () => { reset({ signedIn: false, guest: true }); render(); };
   return f;
 }
 
@@ -624,7 +629,7 @@ function viewWrite() {
     S.intensity = Math.round(S.intensity); // stored as an integer 1–10
     S.crisis = RISK.some(k => S.text.replace(/\s+/g, ' ').includes(k));
     S.phase = 'paper'; S.elapsed = 0; S.writtenAt = new Date(); S.p = 0;
-    prototypeShell.setState(S.crisis ? '위기 안내' : '기록이 타는 중');
+    if (!S.guest) prototypeShell.setState(S.crisis ? '위기 안내' : '기록이 타는 중');
     render();
   };
   return f;
@@ -663,13 +668,24 @@ function viewPaper() {
 function viewGone() {
   const f = $(`<div class="g-block" style="gap:20px"></div>`);
   if (S.crisis) f.firstChild.append(crisisAlert());
-  f.firstChild.append($(`<div class="gone">
+  const emo = `‘<span style="${inkStyle(S.intensity)};color:var(--foreground)">${esc(pickLabel(S.pick))}</span>’`;
+  f.firstChild.append($(S.guest ? `<div class="gone">
     <div class="ash"></div>
     <h1 class="g-title">다 타서 사라졌습니다</h1>
-    <p class="g-sub">‘<span style="${inkStyle(S.intensity)};color:var(--foreground)">${esc(pickLabel(S.pick))}</span>’, 이 감정만 기록해 둘게요.</p>
+    <p class="g-sub">로그인하지 않고 한 번 써 본 것이라, 기록이 전혀 남지 않습니다.<br>적은 글도, 고른 감정 ${emo}도 어디에도 저장되지 않았습니다.</p>
+    <div class="row" style="margin-top:20px;justify-content:center">
+      <button class="btn btn-lg" data-component="Button" id="login2">로그인하고 감정 남기기</button>
+      <button class="btn btn-outline btn-lg" data-component="Button" id="home">처음으로</button>
+    </div>
+  </div>` : `<div class="gone">
+    <div class="ash"></div>
+    <h1 class="g-title">다 타서 사라졌습니다</h1>
+    <p class="g-sub">${emo}, 이 감정만 기록해 둘게요.</p>
     <div style="margin-top:20px"><button class="btn btn-outline btn-lg" data-component="Button" id="again">다시 적기</button></div>
   </div>`));
-  f.querySelector('#again').onclick = () => go({}, 'Default');
+  f.querySelector('#again')?.addEventListener('click', () => go({}, 'Default'));
+  f.querySelector('#login2')?.addEventListener('click', () => go({}, 'Default'));
+  f.querySelector('#home')?.addEventListener('click', () => go({ signedIn: false }, '로그아웃 상태'));
   return f;
 }
 
@@ -720,7 +736,7 @@ function burnNow() {
 }
 function finish() {
   S.phase = 'gone'; S.burning = false;
-  setTimeout(() => { prototypeShell.setState('사라진 뒤'); render(); }, 250);
+  setTimeout(() => { prototypeShell.setState(S.guest ? '그냥 써본 뒤' : '사라진 뒤'); render(); }, 250);
 }
 
 // presets
@@ -731,6 +747,7 @@ const PRESETS = {
   '기록이 타는 중': () => reset({ ...defaultPick, phase: 'paper', text: SAMPLE, elapsed: 90, p: pFromElapsed(90), writtenAt: new Date(Date.now() - 90000) }),
   '위기 안내': () => reset({ fam: 'sadness', grp: 'sadness.despair', pick: { level: 'tag', id: 'hopeless' }, intensity: 10, phase: 'paper', text: SAMPLE_CRISIS, crisis: true, elapsed: 4, writtenAt: new Date() }),
   '사라진 뒤': () => reset({ ...defaultPick, phase: 'gone' }),
+  '그냥 써본 뒤': () => reset({ ...defaultPick, signedIn: false, guest: true, phase: 'gone' }),
 };
 </script>
 
