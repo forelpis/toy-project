@@ -39,6 +39,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -81,6 +83,8 @@
   --sidebar-ring: oklch(0.708 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
+  --paper: oklch(0.975 0.018 85);
+  --paper-ink: oklch(0.3 0.02 60);
 }
 
 .dark {
@@ -115,6 +119,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --paper: oklch(0.9 0.025 80);
+  --paper-ink: oklch(0.28 0.02 60);
 }
 
 @layer base {
@@ -126,5 +132,87 @@
   }
   html {
     @apply font-sans;
+  }
+}
+/* ── Core experience surfaces (custom UI, see docs/decisions/ui-composition.md) ── */
+
+/* Emotion bubbles: discs sit in a gooey-filtered layer so neighbours melt together;
+   labels sit on a crisp layer above. */
+.bubble-goo {
+  position: absolute;
+  inset: -24px;
+  filter: url(#goo);
+  pointer-events: none;
+}
+.bubble-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 20%, var(--background));
+  animation: bubble-pop 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.bubble-disc[data-stop] {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, var(--background));
+}
+.bubble-disc[data-on] {
+  background: var(--primary);
+}
+.bubble-label {
+  animation: bubble-fade 0.5s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes bubble-pop {
+  from { transform: scale(0.25); }
+}
+@keyframes bubble-fade {
+  from { opacity: 0; }
+}
+
+/* The size bubble on the writing screen: a slowly morphing blob. */
+.size-blob {
+  border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;
+  background: color-mix(in srgb, var(--primary) 70%, var(--background));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 35%, transparent);
+  animation: blob 7s ease-in-out infinite;
+}
+[data-unset] > .size-blob {
+  background: color-mix(in srgb, var(--primary) 18%, var(--background));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary-foreground) 35%, transparent);
+  animation: blob 7s ease-in-out infinite, nudge 2.4s ease-in-out infinite;
+}
+@keyframes blob {
+  0%, 100% { border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%; }
+  33% { border-radius: 45% 55% 48% 52% / 55% 46% 54% 45%; }
+  66% { border-radius: 55% 45% 52% 48% / 48% 52% 47% 53%; }
+}
+@keyframes nudge {
+  50% { transform: scale(1.06); }
+}
+
+/* Burning paper: corners are masked away; a ragged char ring follows the edge. */
+.paper-char {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: url(#ragged);
+}
+.paper-tint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: oklch(0.72 0.08 70);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-disc,
+  .bubble-label,
+  .size-blob,
+  [data-unset] > .size-blob {
+    animation: none;
   }
 }
