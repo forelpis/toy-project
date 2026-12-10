@@ -149,6 +149,7 @@ describe('떠나보내기', () => {
     })
     expect(screen.getByRole('heading', { name: '다 타서 사라졌습니다' })).toBeInTheDocument()
     expect(screen.getByText(/이 감정만 기록해 둘게요/)).toHaveTextContent('‘걱정되는’, 이 감정만 기록해 둘게요.')
+    expect(screen.getByRole('link', { name: '감정 기록 보기' })).toHaveAttribute('href', '/history')
     expect(save).toHaveBeenCalledTimes(1)
   })
 
@@ -256,6 +257,7 @@ describe('저장 결과', () => {
     writeOnce('첫 글')
     await burnAndWait()
     expect(screen.queryByText(/이 감정만 기록해 둘게요/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '감정 기록 보기' })).not.toBeInTheDocument()
 
     await act(async () => resolve({ ok: true }))
     expect(screen.getByText(/이 감정만 기록해 둘게요/)).toBeInTheDocument()
