@@ -10,6 +10,7 @@ import { WriteSvgFilters } from '@/components/write/svg-filters'
 import { WriteStep } from '@/components/write/write-step'
 import type { PickerState } from '@/lib/emotions/picker'
 import { getEmotionSelectionLabel, type EmotionSelection } from '@/lib/emotions/selection'
+import { HOME_RESET_EVENT } from '@/lib/home-reset'
 import { hasCrisisSignal } from '@/lib/safety/crisis'
 
 type SaveResult = { ok: true } | { ok: false; reason: string }
@@ -65,7 +66,11 @@ export function WriteFlow({ save }: Props) {
       if (e.persisted) reset()
     }
     window.addEventListener('pageshow', onPageShow)
-    return () => window.removeEventListener('pageshow', onPageShow)
+    window.addEventListener(HOME_RESET_EVENT, reset)
+    return () => {
+      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener(HOME_RESET_EVENT, reset)
+    }
   }, [])
 
   useEffect(() => {

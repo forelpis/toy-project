@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { WriteFlow } from '@/components/write/write-flow'
+import { HOME_RESET_EVENT } from '@/lib/home-reset'
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -215,6 +216,21 @@ describe('떠나보내기', () => {
       await vi.advanceTimersByTimeAsync(3000)
     })
     expect(screen.getByText('감정 기록을 남기지 못했습니다. 적은 글은 그대로 사라졌습니다.')).toBeInTheDocument()
+  })
+})
+
+describe('홈으로 돌아가기', () => {
+  test('로고를 누르면 쓰던 중이어도 아무것도 고르지 않은 처음 화면으로 돌아간다', () => {
+    render(<WriteFlow />)
+    goToWriting()
+    fireEvent.change(screen.getByRole('textbox', { name: '고민' }), { target: { value: '남으면 안 되는 글' } })
+
+    act(() => {
+      window.dispatchEvent(new Event(HOME_RESET_EVENT))
+    })
+    expect(screen.getByRole('heading', { name: '지금 어떤 마음인가요?' })).toBeInTheDocument()
+    expect(screen.getByText('아직 고르지 않았습니다.')).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('남으면 안 되는 글')
   })
 })
 
