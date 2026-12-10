@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { HomeLink } from '@/components/home-link'
 import { LogoutButton } from '@/components/logout-button'
 import { buttonVariants } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/server'
@@ -12,9 +13,7 @@ export async function SiteHeader() {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
-        <Link href="/" className="font-heading text-sm font-semibold">
-          구석
-        </Link>
+        <HomeLink />
         <nav className="flex items-center gap-2">
           {signedIn ? (
             <>
