@@ -23,7 +23,10 @@ export async function saveEmotionRecord(input: EmotionSelection): Promise<SaveEm
     emotion_id: selection.id,
     intensity: selection.intensity,
   })
-  if (error) return { ok: false, reason: 'failed' }
+  if (error) {
+    console.error('saveEmotionRecord failed', { code: error.code, message: error.message })
+    return { ok: false, reason: 'failed' }
+  }
 
   return { ok: true }
 }

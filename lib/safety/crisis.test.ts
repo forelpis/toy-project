@@ -14,3 +14,9 @@ test('위험 표현이 없는 글에서는 찾지 않는다', () => {
   expect(hasCrisisSignal('내일 발표가 걱정된다. 빨리 끝났으면 좋겠다.')).toBe(false)
   expect(hasCrisisSignal('')).toBe(false)
 })
+
+test('띄어 쓰지 않은 표현도 찾는다', () => {
+  expect(hasCrisisSignal('그냥 다 끝내고싶다')).toBe(true)
+  expect(hasCrisisSignal('살기싫어')).toBe(true)
+  expect(hasCrisisSignal('사라지고싶어')).toBe(true)
+})
