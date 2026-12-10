@@ -1,11 +1,13 @@
 import Link from 'next/link'
 
+import { IntroIllustration } from '@/components/intro-illustration'
 import { buttonVariants } from '@/components/ui/button'
 
 export function Intro() {
   return (
-    <div className="flex flex-col pt-6">
-      <h1 className="text-[22px] leading-snug font-semibold tracking-tight">
+    <div className="flex flex-col pt-2 sm:pt-6">
+      <IntroIllustration />
+      <h1 className="mt-5 text-[22px] leading-snug font-semibold tracking-tight">
         머릿속에 맴도는 걸 꺼내 두고,
         <br />
         태워서 보내는 곳

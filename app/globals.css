@@ -85,6 +85,24 @@
   --foreground: oklch(0.145 0 0);
   --paper: oklch(0.975 0.018 85);
   --paper-ink: oklch(0.3 0.02 60);
+  /* intro scene: a warm corner in the evening */
+  --scene-wall-1: oklch(0.96 0.03 75);
+  --scene-wall-2: oklch(0.91 0.05 65);
+  --scene-wall-side: oklch(0.88 0.05 62);
+  --scene-desk-top: oklch(0.72 0.1 58);
+  --scene-desk-edge: oklch(0.8 0.09 65);
+  --scene-desk-front: oklch(0.6 0.1 52);
+  --scene-glow: oklch(0.86 0.15 80);
+  --scene-shade: oklch(0.66 0.15 42);
+  --scene-shade-in: oklch(0.8 0.12 60);
+  --scene-brass: oklch(0.5 0.08 55);
+  --scene-mug: oklch(0.95 0.02 80);
+  --scene-mug-shade: oklch(0.85 0.04 70);
+  --scene-steam: oklch(0.55 0.04 60 / 45%);
+  --scene-skin: oklch(0.86 0.05 60);
+  --scene-skin-shade: oklch(0.78 0.06 55);
+  --scene-sleeve: oklch(0.66 0.06 140);
+  --scene-sleeve-cuff: oklch(0.74 0.05 135);
 }
 
 .dark {
@@ -121,6 +139,23 @@
   --sidebar-ring: oklch(0.556 0 0);
   --paper: oklch(0.9 0.025 80);
   --paper-ink: oklch(0.28 0.02 60);
+  --scene-wall-1: oklch(0.3 0.03 55);
+  --scene-wall-2: oklch(0.24 0.03 50);
+  --scene-wall-side: oklch(0.22 0.025 50);
+  --scene-desk-top: oklch(0.45 0.07 50);
+  --scene-desk-edge: oklch(0.52 0.07 55);
+  --scene-desk-front: oklch(0.34 0.05 45);
+  --scene-glow: oklch(0.82 0.16 75);
+  --scene-shade: oklch(0.6 0.14 40);
+  --scene-shade-in: oklch(0.78 0.13 60);
+  --scene-brass: oklch(0.62 0.08 60);
+  --scene-mug: oklch(0.86 0.03 75);
+  --scene-mug-shade: oklch(0.72 0.04 65);
+  --scene-steam: oklch(0.85 0.03 70 / 40%);
+  --scene-skin: oklch(0.78 0.06 58);
+  --scene-skin-shade: oklch(0.68 0.06 52);
+  --scene-sleeve: oklch(0.48 0.05 140);
+  --scene-sleeve-cuff: oklch(0.56 0.05 135);
 }
 
 @layer base {
@@ -208,7 +243,40 @@
   opacity: 0;
 }
 
+/* Intro illustration: the lamp light breathes and the char edge glows faintly. */
+.intro-glow {
+  animation: intro-glow 5s ease-in-out infinite;
+}
+.intro-ember {
+  animation: intro-ember 2.6s ease-in-out infinite;
+}
+@keyframes intro-glow {
+  50% { opacity: 0.82; }
+}
+/* steam rises and fades from the mug */
+.intro-steam {
+  animation: intro-steam 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.intro-steam-late {
+  animation-delay: 1.8s;
+}
+@keyframes intro-steam {
+  0% { opacity: 0; transform: translateY(4px) scaleY(0.8); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px) scaleY(1.1); }
+}
+@keyframes intro-ember {
+  0%, 100% { opacity: 0.85; }
+  40% { opacity: 0.35; }
+  70% { opacity: 0.7; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .intro-glow,
+  .intro-ember,
+  .intro-steam,
   .bubble-disc,
   .bubble-label,
   .size-blob,
