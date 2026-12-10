@@ -59,10 +59,15 @@ export function GoneStep({ emotionLabel, intensity, guest, saveStatus, onAgain }
             {saveStatus === 'saved' && <>{ink}, 이 감정만 기록해 둘게요.</>}
             {saveStatus === 'pending' && <>{ink}, 감정을 기록하는 중입니다.</>}
           </p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <Button size="lg" variant="outline" onClick={onAgain}>
               다시 적기
             </Button>
+            {saveStatus === 'saved' && (
+              <Link href="/history" className={buttonVariants({ size: 'lg', variant: 'ghost' })}>
+                감정 기록 보기
+              </Link>
+            )}
           </div>
         </>
       )}
