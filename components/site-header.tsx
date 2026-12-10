@@ -13,7 +13,7 @@ export async function SiteHeader() {
     <header className="border-b">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
         <Link href="/" className="font-heading text-sm font-semibold">
-          toy-project
+          구석
         </Link>
         <nav className="flex items-center gap-2">
           {signedIn ? (
