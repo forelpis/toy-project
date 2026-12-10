@@ -28,6 +28,16 @@ test('로그인하지 않았으면 소개와 두 시작 버튼이 보이고 감�
   expect(screen.queryByText('지금 어떤 마음인가요?')).not.toBeInTheDocument()
 })
 
+test('소개 화면 제목 위에 장식용 그림(그을린 종이와 스탠드)이 있다', async () => {
+  getClaims.mockResolvedValue({ data: null })
+  render(await Home())
+
+  const art = screen.getByTestId('intro-illustration')
+  expect(art).toHaveAttribute('aria-hidden', 'true')
+  const heading = screen.getByRole('heading', { level: 1 })
+  expect(art.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
 test('로그인했으면 바로 감정 고르기가 보인다', async () => {
   getClaims.mockResolvedValue({ data: { claims: { sub: 'user-1' } } })
   render(await Home())
