@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
 import { Button, buttonVariants } from '@/components/ui/button'
+import type { SaveStatus } from '@/components/write/write-flow'
 import { MAX_INTENSITY, MIN_INTENSITY } from '@/lib/emotions/selection'
 
 type Props = {
   emotionLabel: string
   intensity: number
   guest: boolean
-  saveFailed: boolean
+  saveStatus: SaveStatus
   onAgain: () => void
 }
 
@@ -28,7 +29,7 @@ function EmotionInk({ label, intensity }: { label: string; intensity: number }) 
   )
 }
 
-export function GoneStep({ emotionLabel, intensity, guest, saveFailed, onAgain }: Props) {
+export function GoneStep({ emotionLabel, intensity, guest, saveStatus, onAgain }: Props) {
   const ink = <EmotionInk label={emotionLabel} intensity={intensity} />
 
   return (
@@ -53,12 +54,10 @@ export function GoneStep({ emotionLabel, intensity, guest, saveFailed, onAgain }
         </>
       ) : (
         <>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            {saveFailed ? (
-              <>감정 기록을 남기지 못했습니다. 적은 글은 그대로 사라졌습니다.</>
-            ) : (
-              <>{ink}, 이 감정만 기록해 둘게요.</>
-            )}
+          <p className="mt-1.5 min-h-6 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
+            {saveStatus === 'failed' && <>감정 기록을 남기지 못했습니다. 적은 글은 그대로 사라졌습니다.</>}
+            {saveStatus === 'saved' && <>{ink}, 이 감정만 기록해 둘게요.</>}
+            {saveStatus === 'pending' && <>{ink}, 감정을 기록하는 중입니다.</>}
           </p>
           <div className="mt-5">
             <Button size="lg" variant="outline" onClick={onAgain}>

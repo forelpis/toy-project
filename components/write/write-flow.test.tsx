@@ -218,6 +218,53 @@ describe('떠나보내기', () => {
   })
 })
 
+describe('저장 결과', () => {
+  const burnAndWait = async () => {
+    fireEvent.click(screen.getByRole('button', { name: '지금 태우기' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000)
+    })
+  }
+  const writeOnce = (text: string) => {
+    goToWriting()
+    fireEvent.change(screen.getByRole('textbox', { name: '고민' }), { target: { value: text } })
+    setSize(4)
+    fireEvent.click(screen.getByRole('button', { name: '다 적었어요' }))
+  }
+
+  test('저장이 끝나기 전에는 기록해 두었다고 말하지 않는다', async () => {
+    useFakeClock()
+    let resolve!: (r: { ok: true }) => void
+    const save = vi.fn(() => new Promise<{ ok: true }>((r) => (resolve = r)))
+    render(<WriteFlow save={save} />)
+    writeOnce('첫 글')
+    await burnAndWait()
+    expect(screen.queryByText(/이 감정만 기록해 둘게요/)).not.toBeInTheDocument()
+
+    await act(async () => resolve({ ok: true }))
+    expect(screen.getByText(/이 감정만 기록해 둘게요/)).toBeInTheDocument()
+  })
+
+  test('지난 글의 늦은 저장 결과가 다음 글에 섞이지 않는다', async () => {
+    useFakeClock()
+    let rejectFirst!: (e: Error) => void
+    const save = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((_, reject) => (rejectFirst = reject)))
+      .mockResolvedValue({ ok: true })
+    render(<WriteFlow save={save} />)
+    writeOnce('첫 글')
+    await burnAndWait()
+    fireEvent.click(screen.getByRole('button', { name: '다시 적기' }))
+
+    writeOnce('둘째 글')
+    await act(async () => rejectFirst(new Error('late')))
+    await burnAndWait()
+    expect(screen.getByText(/이 감정만 기록해 둘게요/)).toBeInTheDocument()
+    expect(screen.queryByText(/감정 기록을 남기지 못했습니다/)).not.toBeInTheDocument()
+  })
+})
+
 describe('그냥 써보기', () => {
   test('저장 없이 같은 흐름을 거치고, 끝에 기록이 남지 않는다고 알린다', async () => {
     useFakeClock()

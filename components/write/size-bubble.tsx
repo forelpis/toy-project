@@ -122,6 +122,7 @@ export function SizeBubble({ label, value, onChange }: Props) {
           }}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           onKeyDown={(e) => {
             const dir = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0
             if (!dir) return
